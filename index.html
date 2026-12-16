@@ -963,6 +963,28 @@
     else log('چیزی که رها کردی نه فایل .torrent بود نه لینک مگنت.', 'err');
   });
 
+  /* OpenMovie integration: openmovie movie page links here with
+     ?magnet=<encoded magnet>&title=<movie title> and playback starts
+     without the visitor pasting anything. */
+  try {
+    var qs = new URLSearchParams(window.location.search);
+    var qMagnet = qs.get('magnet') || qs.get('m');
+    if (!qMagnet && window.location.hash.length > 1) {
+      qMagnet = new URLSearchParams(window.location.hash.slice(1)).get('magnet');
+    }
+    if (qMagnet) {
+      var qTitle = (qs.get('title') || '').slice(0, 120);
+      var normalized = normalizeMagnet(qMagnet);
+      if (normalized) {
+        input.value = qMagnet;
+        log('لینک مگنت از OpenMovie رسید؛ دارم خودکار وصل می‌شم…', 'ok');
+        start(normalized, qTitle || 'در حال اتصال…');
+      } else {
+        log('لینک مگنتی که از OpenMovie رسید معتبر نیست.', 'err');
+      }
+    }
+  } catch (e) { /* manual paste still works */ }
+
   if (typeof WebTorrent !== 'undefined' && !WebTorrent.WEBRTC_SUPPORT) {
     setStatus('err', 'WebRTC در این مرورگر نیست');
     log('این مرورگر/وب‌ویو WebRTC نداره؛ فقط تورنت‌های دارای وب‌سید (مثل فیلم نمونه) اینجا پخش می‌شن. برای بقیه صفحه رو توی کروم باز کن.', 'err');
